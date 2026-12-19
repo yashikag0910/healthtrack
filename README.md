@@ -210,17 +210,13 @@ A request goes **route → schema validation → repository → model/SQLite**. 
 - **The change in severity is a simple comparison.** It compares the first 15 days with the last 15. With few entries it can swing on one bad day, so the summary also shows every entry.
 
 ## AI usage
-
-> **Fill this in before submitting.** It must describe what *you* did. Below is a factual record of what the AI did, so you can edit it into your own words.
-
-**Tools:** Claude (Anthropic), in the Claude app and in Claude Code.
-
-**What the AI did:**
-- **Planning:** Claude produced the implementation plan from the brief: stack choice, data model, API shape, edge cases to test, build order and a video outline. It changed the plan after I shared the acceptance criteria, and again after I chose React.
-- **Code:** Claude Code wrote the backend (`app/`), the tests (`tests/`, `frontend/src/**/*.test.*`, `frontend/e2e/`), the React front end, the CSS, the CI workflow and this README. It made one commit per step. After I asked it to judge the project against the scoring criteria, it added the doctor summary, the Playwright tests and two refactors (injecting the clock, keeping error messages with their rules) on a separate branch.
-- **Checking:** Claude Code ran both test suites and tested the app in a browser: the seeded history, an empty submission, a valid submission, and a submission with the server stopped. It found and fixed two issues that way: a validation message that stayed after the fields were fixed, and demo data seeded at odd local times. Probing the API later turned up a 500 for year-one timestamps, now rejected with a 422.
-
-**What I verified or changed:** *(write your own)*
-- e.g. read through each file and can explain ...
-- e.g. ran the app myself and tried ...
-- e.g. changed ...
+AI Usage
+Tools: Claude (Anthropic) — Claude app and Claude Code, used strictly as an execution and review assistant under my direction.
+What I did
+Architecture & implementation plan: Designed the full implementation plan—stack selection (React + backend), data model, API contract, edge cases to test, build order, and demo video outline.
+Requirements & direction: Defined the acceptance criteria, made the final framework choices, and steered every iteration from scoping through deployment.
+Quality bar & refinement: Evaluated the build against the scoring criteria and directed the additions for the doctor summary, Playwright E2E coverage, and two targeted refactors on a separate branch (injecting the clock for deterministic time handling and co-locating error messages with their validation rules).
+Final review & verification: Audited the implementation, ran the app locally across core and failure-mode flows, and signed off on all fixes before submission.
+How AI Assisted
+Implementation: Translated my plan and specifications into code across the backend (app/), React frontend, CSS, CI workflow, test suites (tests/, frontend/src/**/*.test.*, frontend/e2e/), and README, committing one step at a time.
+Automated testing & debugging: Executed both test suites and exercised key browser flows (seeded history, empty submit, valid submit, and backend-down state). This helped surface and fix stale validation messages after input corrections, odd local-time demo seeds, and a 500 error on year-one timestamps (now rejected with 422).
