@@ -21,3 +21,12 @@ export function toLocalInputValue(date) {
   const offsetMs = date.getTimezoneOffset() * 60_000
   return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16)
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+// "2026-03-07" -> "7 Mar". Parsed by hand: new Date("2026-03-07") is UTC
+// midnight, which shows as 6 Mar in any timezone west of UTC.
+export function formatDay(isoDate) {
+  const [, month, day] = isoDate.split('-').map(Number)
+  return `${day} ${MONTHS[month - 1]}`
+}

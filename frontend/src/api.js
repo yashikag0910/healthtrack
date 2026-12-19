@@ -57,3 +57,13 @@ export function createSymptom(patientId, entry) {
     body: JSON.stringify(entry),
   })
 }
+
+export function getTrend(patientId, timeZone = browserTimeZone()) {
+  const query = new URLSearchParams({ tz: timeZone })
+  return request(`${patientPath(patientId)}/severity-trend?${query}`)
+}
+
+// The server groups entries by this timezone, so "today" matches the user's day.
+export function browserTimeZone() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+}

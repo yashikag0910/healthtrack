@@ -1,6 +1,6 @@
 """Request and response shapes, with the validation rules for input."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Annotated
 
 from pydantic import (
@@ -63,3 +63,16 @@ class SymptomRead(BaseModel):
 class SymptomCreated(BaseModel):
     message: str
     data: SymptomRead
+
+
+class TrendPoint(BaseModel):
+    date: date
+    # None when nothing was logged that day (not 0, which would mean "no symptoms").
+    average: float | None
+    count: int
+
+
+class SeverityTrend(BaseModel):
+    timezone: str
+    days: int
+    points: list[TrendPoint]

@@ -11,6 +11,8 @@ export default function SymptomForm({ patientId, onSaved }) {
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState(null) // { kind: 'success' | 'error', text }
   const [saving, setSaving] = useState(false)
+  // Latest selectable time for the picker; refreshed whenever it gets focus.
+  const [maxTime, setMaxTime] = useState(() => toLocalInputValue(new Date()))
   const id = useId()
 
   function update(field, value) {
@@ -115,7 +117,8 @@ export default function SymptomForm({ patientId, onSaved }) {
           id={`${id}-when`}
           type="datetime-local"
           value={values.occurredAt}
-          max={toLocalInputValue(new Date())}
+          max={maxTime}
+          onFocus={() => setMaxTime(toLocalInputValue(new Date()))}
           onChange={(e) => update('occurredAt', e.target.value)}
           aria-invalid={Boolean(errors.timestamp)}
           aria-describedby={describedBy('timestamp')}

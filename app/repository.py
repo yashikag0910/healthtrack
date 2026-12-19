@@ -1,5 +1,7 @@
 """All database queries live here, so routes never build SQL themselves."""
 
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -29,6 +31,16 @@ def list_logs(db: Session, patient_id: str) -> list[SymptomLog]:
     query = (
         select(SymptomLog)
         .where(SymptomLog.patient_id == patient_id)
+        .order_by(SymptomLog.timestamp, SymptomLog.id)
+    )
+    return list(db.scalars(query))
+
+
+def list_logs_since(db: Session, patient_id: str, since: datetime) -> list[SymptomLog]:
+    """Logs for one patient at or after since, oldest first."""
+    query = (
+        select(SymptomLog)
+        .where(SymptomLog.patient_id == patient_id, SymptomLog.timestamp >= since)
         .order_by(SymptomLog.timestamp, SymptomLog.id)
     )
     return list(db.scalars(query))

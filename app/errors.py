@@ -50,6 +50,8 @@ def _message(field: str, error: dict[str, Any]) -> str:
         return "Timestamp must be an ISO 8601 date and time"
     if field == "patient_id":
         return PATIENT_ID_MESSAGE
+    if field == "tz":
+        return "Unknown timezone. Use an IANA name such as Asia/Kolkata"
     return error.get("msg", "Invalid value")
 
 
