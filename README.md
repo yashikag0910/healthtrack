@@ -27,7 +27,7 @@ git clone <repo-url> healthtrack && cd healthtrack
 # Backend
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # or requirements.txt to only run the app
 
 # Frontend (built once; FastAPI serves the result)
 cd frontend && npm install && npm run build && cd ..
