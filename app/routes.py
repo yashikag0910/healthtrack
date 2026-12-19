@@ -30,3 +30,9 @@ def create_symptom(patient_id: PatientId, entry: SymptomCreate, db: Db) -> Sympt
         message="Symptom logged successfully",
         data=SymptomRead.model_validate(log),
     )
+
+
+@router.get("/symptoms", response_model=list[SymptomRead])
+def list_symptoms(patient_id: PatientId, db: Db) -> list[SymptomRead]:
+    """All logs for the patient, oldest first. An unknown patient gets []."""
+    return [SymptomRead.model_validate(log) for log in repository.list_logs(db, patient_id)]
