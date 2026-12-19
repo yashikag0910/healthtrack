@@ -2,6 +2,8 @@
 // before a request is sent. The API still validates everything itself.
 
 export const DESCRIPTION_MAX = 500
+// Matches EARLIEST_TIMESTAMP in app/schemas.py.
+export const EARLIEST_DATE = '1900-01-01T00:00'
 export const PATIENT_ID_PATTERN = /^[A-Za-z0-9_-]{1,32}$/
 
 export function validateEntry({ description, severity, occurredAt }, now = new Date()) {
@@ -19,7 +21,8 @@ export function validateEntry({ description, severity, occurredAt }, now = new D
   if (occurredAt) {
     const when = new Date(occurredAt)
     if (Number.isNaN(when.getTime())) errors.timestamp = 'Enter a valid date and time.'
-    else if (when > now) errors.timestamp = "That time is in the future."
+    else if (when > now) errors.timestamp = 'That time is in the future.'
+    else if (when < new Date(EARLIEST_DATE)) errors.timestamp = 'Enter a date from 1900 onwards.'
   }
 
   return errors

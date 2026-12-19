@@ -29,6 +29,10 @@ DESCRIPTION_MAX_LENGTH = 500
 SEVERITY_MIN, SEVERITY_MAX = 1, 10
 # Allow for small clock differences between the browser and the server.
 FUTURE_TOLERANCE = timedelta(minutes=5)
+# Nothing in a symptom diary is older than this. It also keeps far-past
+# values such as 0001-01-01T00:00+05:30 away from the UTC conversion, which
+# would otherwise overflow and fail with a 500.
+EARLIEST_TIMESTAMP = datetime(1900, 1, 1, tzinfo=timezone.utc)
 
 
 def friendly(messages: dict[str, str], default: str) -> WrapValidator:
@@ -75,7 +79,10 @@ Severity = Annotated[
 ]
 
 
-def _not_in_future(value: datetime) -> datetime:
+def _within_range(value: datetime) -> datetime:
+    # Compared before converting: comparing aware datetimes can't overflow.
+    if value < EARLIEST_TIMESTAMP:
+        raise PydanticCustomError("invalid", "Timestamp must be on or after 1 January 1900")
     if value > utc_now() + FUTURE_TOLERANCE:
         raise PydanticCustomError("invalid", "Timestamp can't be in the future")
     return value.astimezone(timezone.utc)
@@ -90,7 +97,7 @@ Timestamp = Annotated[
         },
         default="Timestamp must be an ISO 8601 date and time",
     ),
-    AfterValidator(_not_in_future),
+    AfterValidator(_within_range),
 ]
 
 _KNOWN_TIMEZONES = frozenset(available_timezones() | {"UTC"})

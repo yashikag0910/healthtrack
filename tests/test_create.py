@@ -168,3 +168,21 @@ def test_rejected_entry_is_not_stored(client, db_session):
 
     post_symptom(client, severity=11)
     assert db_session.query(SymptomLog).count() == 0
+
+
+@pytest.mark.parametrize(
+    "timestamp",
+    ["1899-12-31T23:59:59Z", "0001-01-01T00:00:00Z", "0001-01-01T00:00:00+05:30"],
+    ids=["just-before-1900", "year-one-utc", "year-one-offset-would-overflow"],
+)
+def test_timestamp_before_1900_is_rejected(client, timestamp):
+    response = post_symptom(client, timestamp=timestamp)
+
+    assert response.status_code == 422
+    assert response.json()["errors"] == {
+        "timestamp": "Timestamp must be on or after 1 January 1900"
+    }
+
+
+def test_timestamp_on_1900_boundary_is_accepted(client):
+    assert post_symptom(client, timestamp="1900-01-01T00:00:00Z").status_code == 201
