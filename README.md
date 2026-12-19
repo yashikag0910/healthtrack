@@ -56,6 +56,7 @@ Vite proxies `/api` to port 8000, so no CORS setup is needed.
 
 ```bash
 python -m pytest -v                 # backend
+ruff check . && ruff format --check .  # backend lint
 cd frontend && npm test             # frontend
 cd frontend && npm run lint         # frontend lint
 ```

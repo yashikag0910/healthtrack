@@ -38,12 +38,16 @@ def test_entries_on_the_same_day_are_averaged():
     ]
 
     assert point_for(daily_averages(logs, TODAY, UTC), date(2026, 3, 20)) == {
-        "date": date(2026, 3, 20), "average": 5.5, "count": 2,
+        "date": date(2026, 3, 20),
+        "average": 5.5,
+        "count": 2,
     }
 
 
 def test_average_is_rounded_to_two_places():
-    logs = [log(datetime(2026, 3, 20, h, tzinfo=timezone.utc), s) for h, s in [(1, 1), (2, 1), (3, 2)]]
+    logs = [
+        log(datetime(2026, 3, 20, h, tzinfo=timezone.utc), s) for h, s in [(1, 1), (2, 1), (3, 2)]
+    ]
     assert point_for(daily_averages(logs, TODAY, UTC), date(2026, 3, 20))["average"] == 1.33
 
 
@@ -58,7 +62,7 @@ def test_day_without_logs_is_null_not_zero():
 def test_entries_outside_the_window_are_ignored():
     logs = [
         log(datetime(2026, 2, 28, 12, tzinfo=timezone.utc), 9),  # 30 days ago
-        log(datetime(2026, 3, 1, 12, tzinfo=timezone.utc), 3),   # 29 days ago
+        log(datetime(2026, 3, 1, 12, tzinfo=timezone.utc), 3),  # 29 days ago
     ]
     points = daily_averages(logs, TODAY, UTC)
 

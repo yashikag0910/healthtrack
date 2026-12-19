@@ -1,0 +1,15 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["frontend"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, bugbear, pyupgrade, simplify
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+# timezone.utc reads as clearly as datetime.UTC, and tests already use the
+# name UTC for ZoneInfo("UTC").
+ignore = ["UP017"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's Depends()/Query() in defaults is the intended pattern.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path"]

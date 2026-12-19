@@ -39,12 +39,14 @@ def seed() -> int:
         db.execute(delete(SymptomLog).where(SymptomLog.patient_id == DEMO_PATIENT))
         for days_ago, hour, description, severity in DEMO_LOGS:
             timestamp = (now - timedelta(days=days_ago)).replace(hour=hour)
-            db.add(SymptomLog(
-                patient_id=DEMO_PATIENT,
-                description=description,
-                severity=severity,
-                timestamp=timestamp,
-            ))
+            db.add(
+                SymptomLog(
+                    patient_id=DEMO_PATIENT,
+                    description=description,
+                    severity=severity,
+                    timestamp=timestamp,
+                )
+            )
         db.commit()
     return len(DEMO_LOGS)
 

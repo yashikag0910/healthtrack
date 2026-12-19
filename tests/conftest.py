@@ -4,9 +4,9 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
-from sqlalchemy import create_engine
 
 from app.database import get_db, init_db
 from app.main import app
@@ -39,4 +39,3 @@ def client(db_session: Session) -> TestClient:
     # Not used as a context manager, so the lifespan (which would create the
     # real on-disk database) never runs during tests.
     return TestClient(app)
-

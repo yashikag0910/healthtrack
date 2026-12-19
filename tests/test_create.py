@@ -9,7 +9,9 @@ from tests.helpers import post_symptom
 
 def test_valid_entry_is_stored_and_returned(client):
     response = post_symptom(
-        client, description="Migraine behind left eye", severity=7,
+        client,
+        description="Migraine behind left eye",
+        severity=7,
         timestamp="2026-01-10T09:30:00Z",
     )
 
@@ -111,7 +113,10 @@ def test_small_clock_skew_is_tolerated(client):
 @pytest.mark.parametrize(
     ("timestamp", "expected"),
     [
-        ("2026-01-10T09:30:00", "Timestamp must include a timezone offset, e.g. 2026-01-01T09:00:00Z"),
+        (
+            "2026-01-10T09:30:00",
+            "Timestamp must include a timezone offset, e.g. 2026-01-01T09:00:00Z",
+        ),
         ("yesterday", "Timestamp must be an ISO 8601 date and time"),
     ],
     ids=["naive", "not-a-date"],
