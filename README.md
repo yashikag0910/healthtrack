@@ -4,7 +4,7 @@ Patients log symptoms with a severity from 1 to 10, see their history in a table
 
 - **Backend:** FastAPI, SQLAlchemy 2, SQLite, Pydantic v2
 - **Frontend:** React 19 (Vite), Recharts
-- **Tests:** pytest (52 tests) and Vitest with Testing Library (42 tests), run in GitHub Actions
+- **Tests:** pytest (59 tests, 96% line coverage) and Vitest with Testing Library (44 tests, 97% line coverage), run in GitHub Actions
 
 ## Requirements coverage
 
@@ -55,11 +55,17 @@ Vite proxies `/api` to port 8000, so no CORS setup is needed.
 ### Tests
 
 ```bash
-python -m pytest -v                 # backend
-ruff check . && ruff format --check .  # backend lint
-cd frontend && npm test             # frontend
-cd frontend && npm run lint         # frontend lint
+python -m pytest -v                       # backend tests
+python -m pytest --cov=app                # ...with a coverage report
+ruff check . && ruff format --check .     # backend lint
+
+cd frontend
+npm test                                  # frontend tests
+npm run coverage                          # ...with a coverage report (HTML in frontend/coverage/)
+npm run lint                              # frontend lint
 ```
+
+The few lines without coverage are the production database session (tests swap in an in-memory database), app startup, and the seed script's command-line entry point.
 
 ## API
 

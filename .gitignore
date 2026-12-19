@@ -18,3 +18,8 @@ frontend/dist/
 
 # Local tool settings
 .claude/
+
+# Coverage reports
+coverage/
+htmlcov/
+.coverage
