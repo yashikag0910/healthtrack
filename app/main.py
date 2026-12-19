@@ -6,6 +6,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.database import init_db
+from app.errors import register_error_handlers
+from app.routes import router
 
 
 @asynccontextmanager
@@ -15,6 +17,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="HealthTrack API", version="1.0.0", lifespan=lifespan)
+register_error_handlers(app)
+app.include_router(router)
 
 
 @app.get("/api/health")
