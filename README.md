@@ -4,7 +4,7 @@ Patients log symptoms with a severity from 1 to 10, see their history in a table
 
 - **Backend:** FastAPI, SQLAlchemy 2, SQLite, Pydantic v2
 - **Frontend:** React 19 (Vite), Recharts
-- **Tests:** pytest (59 tests, 96% line coverage) and Vitest with Testing Library (44 tests, 97% line coverage), run in GitHub Actions
+- **Tests:** pytest (59 tests, 95% line coverage) and Vitest with Testing Library (44 tests, 97% line coverage), run in GitHub Actions
 
 ![HealthTrack: symptom form, history table and 30-day severity trend](docs/screenshot.png)
 
