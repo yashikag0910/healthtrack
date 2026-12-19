@@ -1,1 +1,108 @@
-:root { font-family: system-ui, sans-serif; }
+/* Design tokens and base element styles. Component styles are in App.css. */
+
+:root {
+  --bg: #f4f7f7;
+  --surface: #ffffff;
+  --surface-muted: #f8fafa;
+  --text: #1c2b2b;
+  --text-muted: #5b6b6b;
+  --border: #dde5e5;
+  --border-strong: #b9c7c7;
+  --grid: #e8eeee;
+  --accent: #0f766e;
+  --accent-hover: #0b5f58;
+  --accent-soft: #e0f2ef;
+  --focus: #2563eb;
+
+  --success: #15803d;
+  --success-soft: #e8f6ed;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+
+  --mild: #15803d;
+  --mild-soft: #e6f4ea;
+  --moderate: #b45309;
+  --moderate-soft: #fdf1e1;
+  --severe: #b42318;
+  --severe-soft: #fdeceb;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgb(16 40 40 / 6%), 0 4px 16px rgb(16 40 40 / 6%);
+
+  color-scheme: light;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1515;
+    --surface: #152020;
+    --surface-muted: #1a2727;
+    --text: #e4eded;
+    --text-muted: #9aabab;
+    --border: #273636;
+    --border-strong: #3a4d4d;
+    --grid: #213030;
+    --accent: #2dd4bf;
+    --accent-hover: #5eead4;
+    --accent-soft: #123532;
+    --focus: #60a5fa;
+    --success: #4ade80;
+    --success-soft: #12301f;
+    --danger: #f87171;
+    --danger-soft: #3a1717;
+    --mild: #4ade80;
+    --mild-soft: #12301f;
+    --moderate: #fbbf24;
+    --moderate-soft: #33270f;
+    --severe: #f87171;
+    --severe-soft: #3a1717;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%);
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
