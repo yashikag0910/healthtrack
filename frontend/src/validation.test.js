@@ -20,6 +20,11 @@ describe('validateEntry', () => {
     expect(validateEntry({ ...valid, severity })).toHaveProperty('severity')
   })
 
+  it('rejects a time before 1900', () => {
+    expect(validateEntry({ ...valid, occurredAt: '1899-12-31T23:59' })).toHaveProperty('timestamp')
+    expect(validateEntry({ ...valid, occurredAt: '1900-01-01T00:00' })).toEqual({})
+  })
+
   it('rejects a future time', () => {
     const now = new Date('2026-06-01T12:00:00')
     expect(validateEntry({ ...valid, occurredAt: '2026-06-01T13:00' }, now)).toHaveProperty('timestamp')

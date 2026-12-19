@@ -1,6 +1,7 @@
 """Shared fixtures: every test gets its own empty in-memory database."""
 
 from collections.abc import Iterator
+from datetime import datetime, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,6 +9,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.clock import utc_now
 from app.database import get_db, init_db
 from app.main import app
 
@@ -39,3 +41,15 @@ def client(db_session: Session) -> TestClient:
     # Not used as a context manager, so the lifespan (which would create the
     # real on-disk database) never runs during tests.
     return TestClient(app)
+
+
+# A fixed "now" in the past, so entries relative to it still pass the
+# real-clock "not in the future" check on POST.
+FROZEN_NOW = datetime(2026, 3, 30, 15, 0, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+def frozen_now(client: TestClient) -> datetime:
+    """Pin the time the trend endpoint sees to FROZEN_NOW."""
+    app.dependency_overrides[utc_now] = lambda: FROZEN_NOW
+    return FROZEN_NOW

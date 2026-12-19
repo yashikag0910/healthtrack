@@ -32,7 +32,9 @@ export default function PatientPicker({ patientId, onChange }) {
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-patient-error` : undefined}
         />
-        <button type="submit" className="button-secondary">Open</button>
+        <button type="submit" className="button-secondary">
+          Switch patient
+        </button>
       </div>
       {error && <p id={`${id}-patient-error`} className="field-error">{error}</p>}
     </form>

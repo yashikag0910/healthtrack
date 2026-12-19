@@ -5,6 +5,8 @@ const dateTime = new Intl.DateTimeFormat(undefined, {
   timeStyle: 'short',
 })
 
+const dateOnly = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+
 // The API always returns UTC with a "Z", so this shows the user's local time.
 export function formatDateTime(isoString) {
   return dateTime.format(new Date(isoString))
@@ -29,4 +31,13 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function formatDay(isoDate) {
   const [, month, day] = isoDate.split('-').map(Number)
   return `${day} ${MONTHS[month - 1]}`
+}
+
+// "2026-03-07" -> "7 Mar 2026", with the same timezone-safe parsing.
+export function formatLongDay(isoDate) {
+  return `${formatDay(isoDate)} ${isoDate.slice(0, 4)}`
+}
+
+export function formatDate(isoString) {
+  return dateOnly.format(new Date(isoString))
 }

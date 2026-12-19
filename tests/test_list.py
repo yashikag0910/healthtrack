@@ -10,7 +10,7 @@ BASE = datetime(2026, 3, 1, 12, 0, tzinfo=timezone.utc)
 def get_logs(client, patient_id="P001"):
     response = client.get(f"/api/patients/{patient_id}/symptoms")
     assert response.status_code == 200
-    return response.json()
+    return response.json()["data"]
 
 
 def test_logs_come_back_sorted_by_timestamp_ascending(client):
@@ -47,7 +47,8 @@ def test_patient_id_lookup_is_case_insensitive(client):
 
 
 def test_unknown_patient_returns_empty_list(client):
-    assert get_logs(client, "NOBODY") == []
+    response = client.get("/api/patients/NOBODY/symptoms")
+    assert response.json() == {"data": []}
 
 
 def test_offset_timestamp_round_trips_as_same_instant(client):

@@ -92,11 +92,10 @@ def get_trend(client, patient_id="P001", **params):
     return client.get(f"/api/patients/{patient_id}/severity-trend", params=params)
 
 
-def test_endpoint_returns_30_points_with_averages(client):
-    now = datetime.now(timezone.utc).replace(microsecond=0)
-    post_symptom(client, severity=4, timestamp=now - timedelta(minutes=2))
-    post_symptom(client, severity=7, timestamp=now - timedelta(minutes=1))
-    post_symptom(client, patient_id="OTHER", severity=10, timestamp=now)
+def test_endpoint_returns_30_points_with_averages(client, frozen_now):
+    post_symptom(client, severity=4, timestamp=frozen_now - timedelta(hours=2))
+    post_symptom(client, severity=7, timestamp=frozen_now - timedelta(hours=1))
+    post_symptom(client, patient_id="OTHER", severity=10, timestamp=frozen_now)
 
     response = get_trend(client, tz="UTC")
 
@@ -104,20 +103,28 @@ def test_endpoint_returns_30_points_with_averages(client):
     body = response.json()
     assert body["timezone"] == "UTC"
     assert len(body["points"]) == 30
-    today = body["points"][-1]
-    # The two entries were 1-2 minutes ago; near midnight one may fall on yesterday.
+    assert body["points"][0]["date"] == "2026-03-01"
+    assert body["points"][-1] == {"date": "2026-03-30", "average": 5.5, "count": 2}
     assert sum(p["count"] for p in body["points"]) == 2
-    if today["count"] == 2:
-        assert today["average"] == 5.5
 
 
-def test_endpoint_excludes_entries_older_than_the_window(client):
-    old = datetime.now(timezone.utc) - timedelta(days=31)
-    post_symptom(client, severity=9, timestamp=old)
+def test_endpoint_excludes_entries_older_than_the_window(client, frozen_now):
+    post_symptom(client, severity=9, timestamp=datetime(2026, 2, 28, 23, 59, tzinfo=timezone.utc))
+    post_symptom(client, severity=3, timestamp=datetime(2026, 3, 1, 0, 0, tzinfo=timezone.utc))
 
     points = get_trend(client, tz="UTC").json()["points"]
 
-    assert all(p["average"] is None for p in points)
+    assert sum(p["count"] for p in points) == 1
+    assert points[0] == {"date": "2026-03-01", "average": 3.0, "count": 1}
+
+
+def test_endpoint_uses_the_requested_timezone_for_today(client, frozen_now):
+    # 15:00 UTC on 30 March is 30 March in Kolkata but 31 March in Auckland.
+    auckland = get_trend(client, tz="Pacific/Auckland").json()["points"]
+    kolkata = get_trend(client, tz="Asia/Kolkata").json()["points"]
+
+    assert auckland[-1]["date"] == "2026-03-31"
+    assert kolkata[-1]["date"] == "2026-03-30"
 
 
 def test_endpoint_defaults_to_utc(client):

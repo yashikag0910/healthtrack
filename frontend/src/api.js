@@ -46,8 +46,9 @@ async function request(path, options = {}) {
 
 const patientPath = (patientId) => `/api/patients/${encodeURIComponent(patientId)}`
 
-export function getLogs(patientId) {
-  return request(`${patientPath(patientId)}/symptoms`)
+export async function getLogs(patientId) {
+  const body = await request(`${patientPath(patientId)}/symptoms`)
+  return body.data
 }
 
 export function createSymptom(patientId, entry) {
@@ -66,4 +67,9 @@ export function getTrend(patientId, timeZone = browserTimeZone()) {
 // The server groups entries by this timezone, so "today" matches the user's day.
 export function browserTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+}
+
+export function getSummary(patientId, timeZone = browserTimeZone()) {
+  const query = new URLSearchParams({ tz: timeZone })
+  return request(`${patientPath(patientId)}/summary?${query}`)
 }

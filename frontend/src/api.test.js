@@ -6,7 +6,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('api request handling', () => {
   it('returns parsed JSON on success', async () => {
-    mockFetch(() => jsonResponse(200, [{ id: 1 }]))
+    mockFetch(() => jsonResponse(200, { data: [{ id: 1 }] }))
     await expect(getLogs('DEMO')).resolves.toEqual([{ id: 1 }])
   })
 

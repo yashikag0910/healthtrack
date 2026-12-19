@@ -23,3 +23,7 @@ frontend/dist/
 coverage/
 htmlcov/
 .coverage
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/

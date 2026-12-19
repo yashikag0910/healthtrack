@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { ApiError, createSymptom } from '../api.js'
 import { toLocalInputValue } from '../format.js'
-import { DESCRIPTION_MAX, validateEntry } from '../validation.js'
+import { DESCRIPTION_MAX, EARLIEST_DATE, validateEntry } from '../validation.js'
 
 const EMPTY = { description: '', severity: '', occurredAt: '' }
 const SEVERITIES = Array.from({ length: 10 }, (_, i) => i + 1)
@@ -120,6 +120,7 @@ export default function SymptomForm({ patientId, onSaved }) {
           id={`${id}-when`}
           type="datetime-local"
           value={values.occurredAt}
+          min={EARLIEST_DATE}
           max={maxTime}
           onFocus={() => setMaxTime(toLocalInputValue(new Date()))}
           onChange={(e) => update('occurredAt', e.target.value)}

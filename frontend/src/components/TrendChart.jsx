@@ -12,28 +12,30 @@ import { summarize } from '../trend.js'
 
 const TICKS = [0, 2, 4, 6, 8, 10]
 
-export default function TrendChart({ points }) {
+export default function TrendChart({ points, showStats = true }) {
   const { daysLogged, entries, overallAverage } = summarize(points)
 
   return (
     <>
-      <dl className="trend-stats">
-        <div>
-          <dt>30-day average</dt>
-          <dd>{overallAverage ?? '–'}</dd>
-        </div>
-        <div>
-          <dt>Days with entries</dt>
-          <dd>
-            {daysLogged}
-            <span className="muted"> / {points.length}</span>
-          </dd>
-        </div>
-        <div>
-          <dt>Entries</dt>
-          <dd>{entries}</dd>
-        </div>
-      </dl>
+      {showStats && (
+        <dl className="trend-stats">
+          <div>
+            <dt>30-day average</dt>
+            <dd>{overallAverage ?? '–'}</dd>
+          </div>
+          <div>
+            <dt>Days with entries</dt>
+            <dd>
+              {daysLogged}
+              <span className="muted"> / {points.length}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Entries</dt>
+            <dd>{entries}</dd>
+          </div>
+        </dl>
+      )}
 
       {daysLogged === 0 ? (
         <p className="empty-state">Nothing logged in the last 30 days, so there's no trend to show yet.</p>
