@@ -61,9 +61,10 @@ export default function TrendChart({ points }) {
                 axisLine={false}
               />
               <Tooltip content={<TrendTooltip />} cursor={{ stroke: 'var(--border-strong)' }} />
-              {/* connectNulls joins logged days across gaps; empty days stay null, not 0. */}
+              {/* Straight segments: a smoothed curve would invent values between days.
+                  connectNulls joins logged days across gaps; empty days stay null, not 0. */}
               <Line
-                type="monotone"
+                type="linear"
                 dataKey="average"
                 connectNulls
                 stroke="var(--accent)"

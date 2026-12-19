@@ -17,8 +17,11 @@ export default function SymptomForm({ patientId, onSaved }) {
 
   function update(field, value) {
     setValues((current) => ({ ...current, [field]: value }))
-    // Clear a field's error as soon as the user changes it.
-    setErrors(({ [field === 'occurredAt' ? 'timestamp' : field]: _cleared, ...rest }) => rest)
+    // Clear a field's error as soon as the user changes it, and the
+    // "fix the highlighted fields" banner once nothing is highlighted.
+    const { [field === 'occurredAt' ? 'timestamp' : field]: _cleared, ...rest } = errors
+    setErrors(rest)
+    if (Object.keys(rest).length === 0 && status?.fromValidation) setStatus(null)
   }
 
   async function handleSubmit(event) {
@@ -28,7 +31,7 @@ export default function SymptomForm({ patientId, onSaved }) {
     const clientErrors = validateEntry(values)
     setErrors(clientErrors)
     if (Object.keys(clientErrors).length > 0) {
-      setStatus({ kind: 'error', text: 'Please fix the highlighted fields.' })
+      setStatus({ kind: 'error', text: 'Please fix the highlighted fields.', fromValidation: true })
       return
     }
 

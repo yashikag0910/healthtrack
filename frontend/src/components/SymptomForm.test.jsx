@@ -106,3 +106,18 @@ describe('SymptomForm', () => {
     expect(await screen.findByRole('button', { name: /save entry/i })).toBeEnabled()
   })
 })
+
+describe('SymptomForm validation banner', () => {
+  it('goes away once every highlighted field is fixed', async () => {
+    mockFetch()
+    const { user, description, submit } = setup()
+
+    await user.click(submit)
+    expect(screen.getByText('Please fix the highlighted fields.')).toBeInTheDocument()
+
+    await user.type(description, 'Cough')
+    expect(screen.getByText('Please fix the highlighted fields.')).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: '4' }))
+    expect(screen.queryByText('Please fix the highlighted fields.')).not.toBeInTheDocument()
+  })
+})
