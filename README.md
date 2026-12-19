@@ -31,7 +31,7 @@ Patients log symptoms with a severity from 1 to 10, see their history in a table
 You need **Python 3.11+** and **Node 20.19+**. I built and tested it with Python 3.13 and Node 26.
 
 ```bash
-git clone <repo-url> healthtrack && cd healthtrack
+git clone https://github.com/yashikag0910/healthtrack.git && cd healthtrack
 
 # Backend
 python3 -m venv .venv
