@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from sqlalchemy.orm import Session
 
 from app import repository, trends
+from app.clock import utc_now
 from app.database import get_db
 from app.schemas import (
     PATIENT_ID_PATTERN,
@@ -52,6 +53,8 @@ def timezone_param(
 PatientId = Annotated[str, Depends(normalized_patient_id)]
 Timezone = Annotated[ZoneInfo, Depends(timezone_param)]
 Db = Annotated[Session, Depends(get_db)]
+# Injected rather than read inside the handler, so tests can pin "now".
+Now = Annotated[datetime, Depends(utc_now)]
 
 
 @router.post("/symptoms", status_code=status.HTTP_201_CREATED, response_model=SymptomCreated)
@@ -70,9 +73,9 @@ def list_symptoms(patient_id: PatientId, db: Db) -> list[SymptomRead]:
 
 
 @router.get("/severity-trend", response_model=SeverityTrend)
-def severity_trend(patient_id: PatientId, tz: Timezone, db: Db) -> SeverityTrend:
+def severity_trend(patient_id: PatientId, tz: Timezone, db: Db, now: Now) -> SeverityTrend:
     """Average severity per local day for the last 30 days, including today."""
-    today = datetime.now(tz).date()
+    today = now.astimezone(tz).date()
     since = trends.window_start(today, tz)
     logs = repository.list_logs_since(db, patient_id, since)
     return SeverityTrend(
