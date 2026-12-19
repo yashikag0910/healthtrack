@@ -7,7 +7,7 @@ reshapes the errors; it doesn't know about individual fields.
 
 from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from zoneinfo import available_timezones
 
 from pydantic import (
@@ -166,3 +166,49 @@ class SeverityTrend(BaseModel):
     timezone: str
     days: int
     points: list[TrendPoint]
+
+
+class SummaryPeriod(BaseModel):
+    start: date
+    end: date
+    days: int
+    timezone: str
+
+
+class SummaryTotals(BaseModel):
+    entries: int
+    days_logged: int
+    # Averages are weighted by entry; None when nothing was logged.
+    average_severity: float | None
+    highest_severity: int | None
+
+
+class SeverityChange(BaseModel):
+    """Average of the first half of the period against the second half."""
+
+    earlier_average: float
+    recent_average: float
+    # recent - earlier: negative means symptoms are getting milder.
+    difference: float
+    direction: Literal["improving", "worsening", "stable"]
+
+
+class RecurringSymptom(BaseModel):
+    description: str
+    count: int
+    average_severity: float
+    last_logged: datetime
+
+
+class PatientSummary(BaseModel):
+    """GET /api/patients/{patient_id}/summary: a 30-day report for a doctor."""
+
+    patient_id: str
+    generated_at: datetime
+    period: SummaryPeriod
+    totals: SummaryTotals
+    # None when one half of the period has no entries to compare.
+    change: SeverityChange | None
+    worst_entries: list[SymptomRead]
+    recurring_symptoms: list[RecurringSymptom]
+    entries: list[SymptomRead]

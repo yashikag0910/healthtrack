@@ -7,11 +7,12 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
-from app import repository, trends
+from app import repository, summary, trends
 from app.clock import utc_now
 from app.database import get_db
 from app.schemas import (
     PatientId,
+    PatientSummary,
     SeverityTrend,
     SymptomCreate,
     SymptomCreated,
@@ -57,4 +58,21 @@ def severity_trend(patient_id: Patient, db: Db, now: Now, tz: Timezone = "UTC") 
         timezone=zone.key,
         days=trends.TREND_DAYS,
         points=trends.daily_averages(logs, today, zone),
+    )
+
+
+@router.get("/summary", response_model=PatientSummary)
+def patient_summary(patient_id: Patient, db: Db, now: Now, tz: Timezone = "UTC") -> PatientSummary:
+    """The last 30 days in one report for a doctor: totals, change, worst and recurring."""
+    zone = ZoneInfo(tz)
+    today = now.astimezone(zone).date()
+    since = trends.window_start(today, zone, summary.SUMMARY_DAYS)
+    logs = repository.list_logs_since(db, patient_id, since)
+    return PatientSummary.model_validate(
+        {
+            "patient_id": patient_id,
+            "generated_at": now,
+            **summary.build_summary(logs, today, zone),
+        },
+        from_attributes=True,
     )
