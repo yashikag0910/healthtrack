@@ -62,7 +62,7 @@ describe('App', () => {
     const input = screen.getByLabelText(/patient id/i)
     await user.clear(input)
     await user.type(input, 'bob')
-    await user.click(screen.getByRole('button', { name: 'Open' }))
+    await user.click(screen.getByRole('button', { name: 'Switch patient' }))
     expect(await screen.findByText("Bob's rash")).toBeInTheDocument()
 
     // DEMO's slow response arrives late and must be ignored.
@@ -82,7 +82,7 @@ describe('App', () => {
     const input = screen.getByLabelText(/patient id/i)
     await user.clear(input)
     await user.type(input, 'not valid!')
-    await user.click(screen.getByRole('button', { name: 'Open' }))
+    await user.click(screen.getByRole('button', { name: 'Switch patient' }))
 
     expect(screen.getByText(/use 1-32 letters/i)).toBeInTheDocument()
     expect(fetch.mock.calls.length).toBe(callsBefore)
@@ -169,7 +169,7 @@ describe('App routing', () => {
     const input = screen.getByLabelText(/patient id/i)
     await user.clear(input)
     await user.type(input, 'alice')
-    await user.click(screen.getByRole('button', { name: 'Open' }))
+    await user.click(screen.getByRole('button', { name: 'Switch patient' }))
 
     expect(window.location.hash).toBe('#/patient/ALICE')
   })
