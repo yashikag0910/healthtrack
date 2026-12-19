@@ -15,3 +15,6 @@ frontend/dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Local tool settings
+.claude/
