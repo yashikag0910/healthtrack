@@ -46,8 +46,9 @@ async function request(path, options = {}) {
 
 const patientPath = (patientId) => `/api/patients/${encodeURIComponent(patientId)}`
 
-export function getLogs(patientId) {
-  return request(`${patientPath(patientId)}/symptoms`)
+export async function getLogs(patientId) {
+  const body = await request(`${patientPath(patientId)}/symptoms`)
+  return body.data
 }
 
 export function createSymptom(patientId, entry) {

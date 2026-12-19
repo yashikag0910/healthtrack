@@ -5,6 +5,9 @@ FastAPI's default 422 body is a list of pydantic error objects. The front end
 
     {"message": "Validation failed",
      "errors": {"severity": "Severity must be a whole number from 1 to 10"}}
+
+The per-field messages come from the types in app/schemas.py. This module
+only handles errors that aren't about one field's value.
 """
 
 import logging
@@ -14,12 +17,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.schemas import DESCRIPTION_MAX_LENGTH
-
 logger = logging.getLogger("healthtrack")
-
-SEVERITY_MESSAGE = "Severity must be a whole number from 1 to 10"
-PATIENT_ID_MESSAGE = "Patient ID must be 1-32 letters, digits, hyphens or underscores"
 
 
 def _field_name(loc: tuple[Any, ...]) -> str:
@@ -29,30 +27,11 @@ def _field_name(loc: tuple[Any, ...]) -> str:
 
 
 def _message(field: str, error: dict[str, Any]) -> str:
-    kind = error["type"]
-    if kind == "missing":
+    if error["type"] == "missing":
         return f"{field.replace('_', ' ').capitalize()} is required"
-    if kind == "extra_forbidden":
+    if error["type"] == "extra_forbidden":
         return "Unknown field"
-    if field == "description":
-        if kind == "string_too_short":
-            return "Description can't be empty"
-        if kind == "string_too_long":
-            return f"Description must be {DESCRIPTION_MAX_LENGTH} characters or fewer"
-        return "Description must be text"
-    if field == "severity":
-        return SEVERITY_MESSAGE
-    if field == "timestamp":
-        if kind == "timezone_aware":
-            return "Timestamp must include a timezone offset, e.g. 2026-01-01T09:00:00Z"
-        if kind == "value_error":
-            return "Timestamp can't be in the future"
-        return "Timestamp must be an ISO 8601 date and time"
-    if field == "patient_id":
-        return PATIENT_ID_MESSAGE
-    if field == "tz":
-        return "Unknown timezone. Use an IANA name such as Asia/Kolkata"
-    return error.get("msg", "Invalid value")
+    return error["msg"]
 
 
 def format_validation_errors(errors: list[dict[str, Any]]) -> tuple[str, dict[str, str]]:
