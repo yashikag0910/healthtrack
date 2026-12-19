@@ -11,6 +11,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
+    // Playwright's browser tests live in e2e/ and run separately (npm run e2e).
+    include: ['src/**/*.test.{js,jsx}'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,jsx}'],
