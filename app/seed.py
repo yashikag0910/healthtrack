@@ -25,7 +25,7 @@ DEMO_LOGS = [
     (15, 13, "Headache and dizziness", 7),
     (12, 10, "Fatigue", 4),
     (9, 8, "Mild headache", 3),
-    (6, 20, "lower back pain", 5),
+    (6, 20, "Lower back pain", 5),
     (3, 9, "Slight headache", 2),
     (1, 11, "Feeling much better", 1),
 ]

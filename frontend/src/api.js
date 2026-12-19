@@ -68,3 +68,8 @@ export function getTrend(patientId, timeZone = browserTimeZone()) {
 export function browserTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 }
+
+export function getSummary(patientId, timeZone = browserTimeZone()) {
+  const query = new URLSearchParams({ tz: timeZone })
+  return request(`${patientPath(patientId)}/summary?${query}`)
+}

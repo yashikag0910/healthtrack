@@ -3,7 +3,7 @@ import { formatDateTime, severityLevel } from '../format.js'
 
 // Rows stay in the API's order (oldest first), so the latest entry is at the
 // bottom. After a save, the new row is scrolled into view and highlighted.
-export default function SymptomTable({ logs, highlightId }) {
+export default function SymptomTable({ logs, highlightId, scrollable = true, emptyText }) {
   const highlightRef = useRef(null)
 
   useEffect(() => {
@@ -11,11 +11,19 @@ export default function SymptomTable({ logs, highlightId }) {
   }, [highlightId, logs])
 
   if (logs.length === 0) {
-    return <p className="empty-state">No symptoms logged yet. Your entries will appear here.</p>
+    return (
+      <p className="empty-state">
+        {emptyText ?? 'No symptoms logged yet. Your entries will appear here.'}
+      </p>
+    )
   }
 
   return (
-    <div className="table-scroll" tabIndex={0} aria-label="Symptom history, scrollable">
+    <div
+      className={scrollable ? 'table-scroll' : 'table-frame'}
+      tabIndex={scrollable ? 0 : undefined}
+      aria-label={scrollable ? 'Symptom history, scrollable' : undefined}
+    >
       <table className="symptom-table">
         <thead>
           <tr>

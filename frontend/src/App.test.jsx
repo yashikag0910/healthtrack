@@ -113,3 +113,64 @@ describe('App', () => {
     expect(rows[rows.length - 1]).toBe(row)
   })
 })
+
+describe('App routing', () => {
+  const summaryBody = {
+    patient_id: 'BOB',
+    generated_at: '2026-03-30T15:00:00Z',
+    period: { start: '2026-03-01', end: '2026-03-30', days: 30, timezone: 'UTC' },
+    totals: { entries: 0, days_logged: 0, average_severity: null, highest_severity: null },
+    change: null,
+    worst_entries: [],
+    recurring_symptoms: [],
+    entries: [],
+  }
+
+  function serveAll() {
+    return serve((url) => {
+      if (url.includes('severity-trend')) return jsonResponse(200, trend)
+      if (url.includes('/summary')) {
+        const patientId = url.split('/')[3]
+        return jsonResponse(200, { ...summaryBody, patient_id: patientId })
+      }
+      return jsonResponse(200, { data: [] })
+    })
+  }
+
+  it('opens the patient and page named in the URL', async () => {
+    window.location.hash = '#/patient/bob/summary'
+    const fetch = serveAll()
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Patient BOB' })).toBeInTheDocument()
+    expect(fetch.mock.calls.some(([url]) => url.startsWith('/api/patients/BOB/summary'))).toBe(true)
+  })
+
+  it('goes from the tracker to the summary and back', async () => {
+    serveAll()
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText(/no symptoms logged yet/i)
+
+    await user.click(screen.getByRole('link', { name: 'Doctor summary' }))
+    expect(await screen.findByRole('heading', { name: 'Patient DEMO' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/patient/DEMO/summary')
+
+    await user.click(screen.getByRole('link', { name: /back to tracker/i }))
+    expect(await screen.findByRole('heading', { name: 'Log a symptom' })).toBeInTheDocument()
+  })
+
+  it('puts a newly opened patient in the URL', async () => {
+    serveAll()
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByText(/no symptoms logged yet/i)
+
+    const input = screen.getByLabelText(/patient id/i)
+    await user.clear(input)
+    await user.type(input, 'alice')
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+
+    expect(window.location.hash).toBe('#/patient/ALICE')
+  })
+})
