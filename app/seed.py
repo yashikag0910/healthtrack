@@ -5,7 +5,7 @@
 Running it again replaces DEMO's logs, so the demo always starts the same way.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from sqlalchemy import delete
 
@@ -14,7 +14,7 @@ from app.models import SymptomLog
 
 DEMO_PATIENT = "DEMO"
 
-# (days ago, hour in UTC, description, severity)
+# (days ago, hour of day in the machine's local time, description, severity)
 DEMO_LOGS = [
     (28, 8, "Headache after waking up", 6),
     (26, 14, "Mild headache", 4),
@@ -33,7 +33,8 @@ DEMO_LOGS = [
 
 def seed() -> int:
     init_db()
-    now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    # Local time, so the demo reads naturally ("08:00", not "01:30") wherever it runs.
+    now = datetime.now().astimezone().replace(minute=0, second=0, microsecond=0)
     with SessionLocal() as db:
         db.execute(delete(SymptomLog).where(SymptomLog.patient_id == DEMO_PATIENT))
         for days_ago, hour, description, severity in DEMO_LOGS:
